@@ -199,20 +199,33 @@ def collect_materials():
 # 2. 让大模型按提示词整理
 # ============================================================================
 
+def _llm_config():
+    api_key = os.environ["LLM_API_KEY"].strip()
+    base_url = (os.getenv("LLM_BASE_URL") or "").strip() or None
+    model = (os.getenv("LLM_MODEL") or "").strip() or "claude-sonnet-5-5"
+    return api_key, base_url, model
+
+
 def summarize(materials):
-    base_url = os.getenv("LLM_BASE_URL") or None
-    client = anthropic.Anthropic(api_key=os.environ["LLM_API_KEY"], base_url=base_url)
-    model = os.getenv("LLM_MODEL") or "claude-sonnet-5-5"
+    api_key, base_url, model = _llm_config()
+    client = anthropic.Anthropic(api_key=api_key, base_url=base_url)
+    print(f"[LLM] model={model!r} base_url={str(client.base_url).rstrip('/')!r}")
     user_msg = (
         "下面是今天抓取到的全部素材（每个条目都带有来源和发布时间）。"
         "请严格按照系统提示词的要求筛选并输出 HTML 片段。\n\n" + materials
     )
-    msg = client.messages.create(
-        model=model,
-        max_tokens=4096,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_msg}],
-    )
+    try:
+        msg = client.messages.create(
+            model=model,
+            max_tokens=4096,
+            system=SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": user_msg}],
+        )
+    except anthropic.APIStatusError as e:
+        print(f"[LLM 调用失败] status={e.status_code} model={model!r} "
+              f"base_url={str(client.base_url).rstrip('/')!r}")
+        print("[LLM 响应内容]", e.response.text[:800])
+        raise
     text = "".join(
         getattr(block, "text", "") for block in msg.content
         if getattr(block, "type", "") == "text"
