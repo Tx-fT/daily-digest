@@ -242,11 +242,11 @@ def summarize(materials):
 # ============================================================================
 
 def send_mail(fragment):
-    user = os.environ["MAIL_USER"]
-    pwd = os.environ["MAIL_PASS"]
+    user = os.environ["MAIL_USER"].strip()
+    pwd = os.environ["MAIL_PASS"].strip()
     to_list = [a.strip() for a in os.environ["MAIL_TO"].split(",") if a.strip()]
-    host = os.getenv("SMTP_HOST", "smtp.gmail.com")
-    port = int(os.getenv("SMTP_PORT", "465"))
+    host = (os.getenv("SMTP_HOST") or "").strip() or "smtp.gmail.com"
+    port = int(((os.getenv("SMTP_PORT") or "").strip()) or "465")
 
     html = (
         '<!DOCTYPE html><html><head><meta charset="utf-8"></head>'
