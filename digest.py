@@ -2,7 +2,7 @@
 
 环境变量（在 GitHub Actions Secrets 中配置）：
   LLM_API_KEY   大模型 API Key（必填）
-  LLM_MODEL     模型名，默认 claude-sonnet-5-5；用 DeepSeek 可设为 deepseek-chat
+  LLM_MODEL     模型名，默认 claude-sonnet-5-5；用 DeepSeek 可设为 deepseek-flash 或 deepseek-v4-pro
   LLM_BASE_URL  可选。用 Anthropic 兼容端点时设置，如 https://api.deepseek.com/anthropic
   MAIL_USER     发件邮箱
   MAIL_PASS     应用专用密码 / 授权码

@@ -17,14 +17,14 @@ Python 脚本 + GitHub Actions 每天定时抓取一手 AI 信号（GitHub 异�
 | `MAIL_TO` | 收件邮箱（多个用英文逗号分隔） | ✅ |
 | `SMTP_HOST` | `smtp.qq.com` / `smtp.163.com` / `smtp.gmail.com` | ✅ |
 | `SMTP_PORT` | 465（SSL）或 587（STARTTLS），默认 465 | 可选 |
-| `LLM_MODEL` | 默认 `claude-sonnet-5-5`；DeepSeek 填 `deepseek-chat` | 可选 |
+| `LLM_MODEL` | 默认 `claude-sonnet-5-5`；DeepSeek 填 `deepseek-flash` 或 `deepseek-v4-pro` | 可选 |
 | `LLM_BASE_URL` | Anthropic 兼容端点；DeepSeek 填 `https://api.deepseek.com/anthropic` | 可选 |
 
 > `GH_TOKEN` 由 Actions 自动注入 `GITHUB_TOKEN`，不用手动配。
 
 ### 用 DeepSeek 的话
 
-- `LLM_MODEL = deepseek-chat`
+- `LLM_MODEL = deepseek-flash`（便宜够用）或 `deepseek-v4-pro`（更强）
 - `LLM_BASE_URL = https://api.deepseek.com/anthropic`
 - `LLM_API_KEY` = DeepSeek 的 API key
 
