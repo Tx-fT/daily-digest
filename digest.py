@@ -214,22 +214,35 @@ def summarize(materials):
         "下面是今天抓取到的全部素材（每个条目都带有来源和发布时间）。"
         "请严格按照系统提示词的要求筛选并输出 HTML 片段。\n\n" + materials
     )
+    req = dict(
+        model=model,
+        max_tokens=8192,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": user_msg}],
+    )
+    # 自定义端点（如 DeepSeek）默认开启思考模式，思考 token 会占用 max_tokens，
+    # 可能导致正文为空；日报整理不需要思考，显式关闭。
+    if base_url:
+        req["extra_body"] = {"thinking": {"type": "disabled"}}
     try:
-        msg = client.messages.create(
-            model=model,
-            max_tokens=4096,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_msg}],
-        )
+        msg = client.messages.create(**req)
     except anthropic.APIStatusError as e:
         print(f"[LLM 调用失败] status={e.status_code} model={model!r} "
               f"base_url={str(client.base_url).rstrip('/')!r}")
         print("[LLM 响应内容]", e.response.text[:800])
         raise
+    block_types = [(getattr(b, "type", "?"), len(getattr(b, "text", "") or ""))
+                   for b in msg.content]
+    print(f"[LLM] stop_reason={msg.stop_reason!r} blocks={block_types}")
     text = "".join(
         getattr(block, "text", "") for block in msg.content
         if getattr(block, "type", "") == "text"
     ).strip()
+    if not text:
+        raise RuntimeError(
+            f"模型返回空文本（stop_reason={msg.stop_reason!r}, blocks={block_types}），"
+            "已中止发送空邮件，请查看日志排查"
+        )
     # 防止模型偶尔包一层 markdown 代码块
     m = re.match(r"^```(?:html)?\s*(.*?)\s*```$", text, re.S)
     if m:
